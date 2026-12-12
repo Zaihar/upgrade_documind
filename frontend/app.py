@@ -127,7 +127,16 @@ with st.sidebar:
 
             except requests.RequestException as e:
 
-                st.error(f"Upload failed: {e}")
+                if e.response is not None:
+                    try:
+                        error_detail = e.response.json().get("detail", str(e))
+                    except ValueError:
+                        error_detail = e.response.text
+
+                    st.error(f"Upload failed: {error_detail}")
+
+                else:
+                    st.error(f"Upload failed: {e}")
 
     # Current document information
 

@@ -37,10 +37,23 @@ async def upload_pdf(pdf : UploadFile = File(...)):
         
     logger.info("PDF saved temporarily | session_id=%s", session_id)
         
-    try :
+    try:
+        logger.info("Starting PDF ingestion | session_id=%s", session_id)
+
         ingestion_result = ingest_pdf(str(file_path))
+
+        logger.info("PDF ingestion completed | session_id=%s", session_id)
+
+    except Exception:
+        logger.exception("PDF ingestion failed | session_id=%s", session_id)
+
+        raise HTTPException(
+            status_code=500,
+            detail="PDF processing failed. Check backend logs."
+        )
+
     finally:
-        file_path.unlink(missing_ok=True)    
+        file_path.unlink(missing_ok=True)
     sessions[session_id] = ingestion_result
     logger.info("PDF ingestion completed | session_id=%s", session_id)
     
