@@ -126,17 +126,16 @@ with st.sidebar:
                 st.success("Document processed successfully!")
 
             except requests.RequestException as e:
+                st.error(f"Upload failed: {e}")
 
                 if e.response is not None:
+                    st.write("Status Code:", e.response.status_code)
+                    st.write("Backend Response:")
+
                     try:
-                        error_detail = e.response.json().get("detail", str(e))
+                        st.code(e.response.json(), language="json")
                     except ValueError:
-                        error_detail = e.response.text
-
-                    st.error(f"Upload failed: {error_detail}")
-
-                else:
-                    st.error(f"Upload failed: {e}")
+                        st.code(e.response.text)
 
     # Current document information
 
